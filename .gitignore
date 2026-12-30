@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# PyInstaller / build artifacts
+build/
+dist/
+*.spec
+
+# Local secrets & user settings (NEVER commit API keys!)
+config.json
+.env
+*.env
+.skygemini/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
