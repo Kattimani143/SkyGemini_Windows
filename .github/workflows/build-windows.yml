@@ -1,0 +1,96 @@
+name: Build Windows Installer & EXE
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ "v*" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Build standalone SkyGemini.exe (PyInstaller)
+        run: |
+          pyinstaller --noconfirm --clean --onefile --windowed `
+            --name SkyGemini `
+            --icon skygemini.ico `
+            --collect-data certifi `
+            --collect-binaries sounddevice `
+            --copy-metadata google-genai `
+            --hidden-import=pynput.keyboard._win32 `
+            --hidden-import=pynput.mouse._win32 `
+            --hidden-import=pyttsx3.drivers `
+            --hidden-import=pyttsx3.drivers.sapi5 `
+            --hidden-import=comtypes `
+            --hidden-import=sounddevice `
+            main.py
+
+      - name: Verify SkyGemini.exe exists
+        run: |
+          if (!(Test-Path "dist\SkyGemini.exe")) { throw "dist\SkyGemini.exe missing!" }
+          Get-Item "dist\SkyGemini.exe" | Select-Object Name, Length
+
+      - name: Install Inno Setup (if missing)
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+          }
+          if (!(Test-Path $iscc)) { throw "Inno Setup ISCC.exe not found!" }
+
+      - name: Build Windows Installer (SkyGemini_Setup.exe)
+        run: |
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer.iss
+          Get-Item "dist_installer\SkyGemini_Setup.exe" | Select-Object Name, Length
+
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: SkyGemini-Windows-Executables
+          path: |
+            dist/SkyGemini.exe
+            dist_installer/SkyGemini_Setup.exe
+
+      - name: Publish GitHub Release (Direct Download)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.0.0' }}
+          name: "SkyGemini Windows ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.0.0' }} (No Python Needed)"
+          body: |
+            ### Direct Windows 10 / 11 Download (No Python Required!)
+
+            - **`SkyGemini_Setup.exe`** — Standard Windows Installer (creates Desktop & Start Menu shortcuts, clean uninstaller, no Admin required)
+            - **`SkyGemini.exe`** — Portable standalone EXE (just double-click and run!)
+
+            #### First Run
+            1. Open **SkyGemini**
+            2. Click the **`⚙` Settings** button
+            3. Paste your **Gemini API key** from https://aistudio.google.com/apikey
+            4. Click **Test API Key → Save & Close** and start using voice (`🎤`) or text commands!
+          files: |
+            dist/SkyGemini.exe
+            dist_installer/SkyGemini_Setup.exe
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

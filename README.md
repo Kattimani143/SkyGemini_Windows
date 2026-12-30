@@ -6,7 +6,19 @@ Just like **ChatGPT Skydive**, SkyGemini floats quietly at the top of your Windo
 
 ---
 
-## Quick Start (Windows 10 / 11)
+## Direct Download (Windows 10 / 11 — No Python Needed!)
+
+1. Open **[GitHub Releases](https://github.com/Kattimani143/SkyGemini_Windows/releases/latest)**
+2. Download either:
+   - **`SkyGemini_Setup.exe`** — Normal Windows installer (creates Desktop & Start Menu shortcuts, clean uninstaller, no Admin needed)
+   - **`SkyGemini.exe`** — Portable single-file app (just double-click to run!)
+3. Launch **SkyGemini**, click **`⚙` Settings**, paste your **Gemini API key** from <https://aistudio.google.com/apikey>, click **Test API Key → Save & Close**. Done!
+
+*(Note: Because the app isn't commercially code-signed, Windows SmartScreen may show "Windows protected your PC" on first run — click **More info → Run anyway**.)*
+
+---
+
+## Run From Source (Optional — For Developers)
 
 1. Install **Python 3.11 or 3.12** from <https://www.python.org/downloads/>  
    *(Important: tick **"Add python.exe to PATH"** during installation!)*
@@ -19,7 +31,7 @@ Just like **ChatGPT Skydive**, SkyGemini floats quietly at the top of your Windo
 5. Click the **`⚙` Settings** button on the floating bar and paste your **Gemini API key** from <https://aistudio.google.com/apikey>.
 6. Click **Test API Key**, then **Save & Close**. You're ready!
 
-*(Optional)* Want a standalone single-file `.exe`? Double-click **`BUILD_EXE.bat`** — it outputs `dist\SkyGemini.exe`.
+*(Optional)* Want to build the EXE yourself locally? Double-click **`BUILD_EXE.bat`** — it outputs `dist\SkyGemini.exe`.
 
 ---
 
